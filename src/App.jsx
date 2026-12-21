@@ -749,6 +749,10 @@ function PermissionLockedCard({ role, title, permKey, onOpenConfig }) {
   );
 }
 
+const IS_LOCALHOST =
+  typeof window !== 'undefined' &&
+  ['localhost', '127.0.0.1'].includes(window.location.hostname);
+
 function App() {
   const [activeSection, setActiveSection] = useState('tablero');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -812,7 +816,7 @@ function App() {
     return true;
   };
 
-  const [dataMode, setDataMode] = useState('real'); // 'real' | 'simulador'
+  const [dataMode, setDataMode] = useState(IS_LOCALHOST ? 'real' : 'simulador');
   const [foodUnit, setFoodUnit] = useState(() => {
     try {
       const saved = localStorage.getItem(FOOD_UNIT_KEY);
@@ -896,7 +900,7 @@ function App() {
   const [realLastUpdate, setRealLastUpdate] = useState('Esperando señal');
   const [realActuators, setRealActuators] = useState(initialActuators);
   const [realPeligroModal, setRealPeligroModal] = useState(false);
-  const [connection, setConnection] = useState('connecting');
+  const [connection, setConnection] = useState(IS_LOCALHOST ? 'connecting' : 'offline');
 
   const [realNodeMeta, setRealNodeMeta] = useState(null);
   const [realPacketCount, setRealPacketCount] = useState(0);
@@ -940,8 +944,12 @@ function App() {
   }, [realAlarms]);
 
   const [advertenciaOptima, setAdvertenciaOptima] = useState(false);
+  const [realTestWarning, setRealTestWarning] = useState(null);
+
+  const shouldConnectMqtt = IS_LOCALHOST || dataMode === 'real';
 
   const mqttClientRef = useRef(null);
+  const shouldConnectMqttRef = useRef(shouldConnectMqtt);
   const dataModeRef = useRef(dataMode);
   const activeLotCodeRef = useRef(activeLot?.codigo ?? '—');
   const semanaRef = useRef(semanaActual);
@@ -972,6 +980,7 @@ function App() {
   const hasSimWaterRef = useRef(hasSimWater);
   const simAlarmsRef = useRef(simAlarms);
 
+  useEffect(() => { shouldConnectMqttRef.current = shouldConnectMqtt; }, [shouldConnectMqtt]);
   useEffect(() => { dataModeRef.current = dataMode; }, [dataMode]);
   useEffect(() => { activeLotCodeRef.current = activeLot?.codigo ?? '—'; }, [activeLot?.codigo]);
   useEffect(() => { semanaRef.current = semanaActual; }, [semanaActual]);
@@ -1011,7 +1020,10 @@ function App() {
       if (!rangosActuales) return;
       const foodUnitCfg = FOOD_UNITS[foodUnitRef.current] || FOOD_UNITS.g;
 
-      if (hasRealDataRef.current || connectionRef.current === 'offline' || realAlarmsRef.current.length > 0) {
+      if (
+        shouldConnectMqttRef.current &&
+        (hasRealDataRef.current || connectionRef.current === 'offline' || realAlarmsRef.current.length > 0)
+      ) {
         const resReal = evaluateRulesTick({
           prevAlarms: realAlarmsRef.current,
           rules: alarmRulesRef.current,
@@ -1070,8 +1082,14 @@ function App() {
     return () => clearInterval(timer);
   }, []);
 
-  // Conexión MQTT dinámica (reconecta automáticamente si cambias URL o tópico en Configuración)
+  // Conexión MQTT dinámica (solo en localhost o si el usuario activa REAL)
   useEffect(() => {
+    if (!shouldConnectMqtt) {
+      mqttClientRef.current = null;
+      setConnection('offline');
+      return undefined;
+    }
+
     setConnection('connecting');
     const client = mqtt.connect(mqttUrl, { reconnectPeriod: 3000, connectTimeout: 5000 });
     mqttClientRef.current = client;
@@ -1172,7 +1190,7 @@ function App() {
       client.end(true);
       mqttClientRef.current = null;
     };
-  }, [mqttUrl, mqttTopic]);
+  }, [mqttUrl, mqttTopic, shouldConnectMqtt]);
 
   const runSimStep = () => {
     const cfg = appSettingsRef.current;
@@ -1252,6 +1270,13 @@ function App() {
   };
 
   const isSim = dataMode === 'simulador';
+
+  const warnIfReal = (actionName) => {
+    if (isSim) return false;
+    setRealTestWarning(actionName);
+    return true;
+  };
+
   const rangos = liveWeeklyRanges[semanaActual];
   const telemetry = isSim ? simTelemetry : realTelemetry;
   const history = isSim ? simHistory : realHistory;
@@ -1402,7 +1427,7 @@ function App() {
   };
 
   const handleTriggerDemoAlarms = () => {
-    if (!isSim) return;
+    if (warnIfReal('cargar el escenario demo de alarmas')) return;
     const pack = buildDemoAlarmPack(rangos, activeLot?.codigo ?? '—');
     setSimAlarms((prev) => {
       const prevResolved = prev.filter((a) => a.state === 'resolved');
@@ -1538,7 +1563,7 @@ function App() {
   };
 
   const handleToggleFanFault = (num) => {
-    if (!isSim) return;
+    if (warnIfReal(`simular la falla del Ventilador ${num}`)) return;
     const faultKey = num === 1 ? 'fan1Fault' : 'fan2Fault';
     const wasFault = simActuatorsRef.current[faultKey];
     setSimActuators((prev) => {
@@ -1559,7 +1584,7 @@ function App() {
   };
 
   const handleTriggerHeatSpike = () => {
-    if (!isSim) return;
+    if (warnIfReal('simular un pico de calor / NH₃ / CO₂')) return;
     const spikedT = {
       ...simTelemetryRef.current,
       temperatura: Number((rangos.temperatura[1] + 2.8).toFixed(1)),
@@ -1589,7 +1614,7 @@ function App() {
   };
 
   const handleResetFanTest = () => {
-    if (!isSim) return;
+    if (warnIfReal('reiniciar la prueba de ventiladores')) return;
     const next = { ...simActuatorsRef.current, fan1Fault: false, fan2Fault: false, fanMode: 'auto' };
     const ev = evaluarVentilacion(simTelemetryRef.current, rangos, next, hasSimDataRef.current, appSettingsRef.current);
     next.fan1 = ev.recFan1;
@@ -1787,6 +1812,45 @@ function App() {
             >
               Reactivar Inmediatamente
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL DE AVISO: PRUEBA BLOQUEADA EN MODO REAL */}
+      {realTestWarning && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm">
+          <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-rose-500/50 bg-[#0a1120] p-8 text-center shadow-[0_0_80px_rgba(244,63,94,.2)]">
+            <div className="mx-auto mb-3 flex h-24 w-24 items-center justify-center">
+              <SirenSpotSvg size={86} />
+            </div>
+            <h2 className="font-display text-2xl font-bold tracking-tight text-white">
+              Estás en modo REAL
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-slate-300">
+              Intentaste <strong className="text-rose-300">{realTestWarning}</strong>. Hacer pruebas o simulaciones en modo REAL es peligroso porque afecta al hardware físico.
+            </p>
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setRealTestWarning(null)}
+                className="flex-1 rounded-xl bg-slate-800 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-700"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setRealTestWarning(null);
+                  if (denyIfNeeded('usarSimulador', 'Tu rol no tiene acceso al modo SIMULADOR.')) return;
+                  setDataMode('simulador');
+                  setSimNotice('');
+                  setAdvertenciaOptima(false);
+                }}
+                className="flex-1 rounded-xl bg-[#4ed7ff] py-3 text-sm font-bold text-[#051824] transition hover:bg-[#7ae2ff]"
+              >
+                Ir a SIMULADOR
+              </button>
+            </div>
           </div>
         </div>
       )}
