@@ -1,0 +1,561 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root { color-scheme: dark; }
+  body {
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background-color: #080f1c;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer components {
+  .font-display {
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-feature-settings: 'tnum' 1, 'cv01' 1;
+  }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 2.2s linear infinite;
+}
+
+/* === Animaciones del tanque de agua === */
+@keyframes water-wave-shift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-80px); }
+}
+
+@keyframes water-wave-shift-rev {
+  from { transform: translateX(0); }
+  to { transform: translateX(80px); }
+}
+
+@keyframes water-bubble-rise {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 0.7; }
+  85% { opacity: 0.45; }
+  100% { transform: translateY(-135px); opacity: 0; }
+}
+
+@keyframes water-sonar-ping {
+  0% { opacity: 0.75; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(10px); }
+}
+
+.water-wave-front {
+  animation: water-wave-shift 3.4s linear infinite;
+}
+
+.water-wave-back {
+  animation: water-wave-shift-rev 5.2s linear infinite;
+}
+
+.water-bubble {
+  animation: water-bubble-rise 4.2s ease-in infinite;
+}
+
+.water-sonar {
+  animation: water-sonar-ping 2.2s ease-out infinite;
+}
+
+/* === Animaciones del logo POLLOTECH === */
+@keyframes pt-orbit-run {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -100; }
+}
+
+@keyframes pt-halo-pulse {
+  0%, 100% { opacity: 0.36; transform: rotate(45deg) scale(0.96); }
+  50% { opacity: 0.62; transform: rotate(45deg) scale(1.06); }
+}
+
+@keyframes pt-eye-ping {
+  0% { opacity: 0.95; transform: scale(0.85); }
+  100% { opacity: 0; transform: scale(2.8); }
+}
+
+.pollotech-logo .pt-halo {
+  opacity: 0.14;
+  transition: opacity 0.35s ease;
+}
+
+.pollotech-logo .pt-orbit {
+  stroke-dasharray: 18 82;
+  stroke-dashoffset: 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.pollotech-logo .pt-shine {
+  transform: translateX(-46px);
+  opacity: 0;
+}
+
+.pollotech-logo .pt-bracket {
+  opacity: 0.3;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+}
+
+.pollotech-logo .pt-circuit,
+.pollotech-logo .pt-circuit-cyan {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 55;
+  opacity: 0.55;
+  transition: stroke-dashoffset 0.65s ease-out, opacity 0.35s ease;
+}
+
+.pollotech-logo .pt-eye-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+
+.pollotech-logo .pt-eye {
+  transition: filter 0.3s ease;
+}
+
+.pollotech-logo .pt-chicken {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pollotech-logo .pt-node {
+  transition: filter 0.3s ease;
+}
+
+/* Estado activo: al abrir la barra o pasar el mouse por encima del logo */
+.pollotech-logo.is-active .pt-halo,
+.pollotech-logo:hover .pt-halo {
+  opacity: 0.46;
+  animation: pt-halo-pulse 2.4s ease-in-out infinite;
+}
+
+.pollotech-logo.is-active .pt-orbit,
+.pollotech-logo:hover .pt-orbit {
+  opacity: 1;
+  animation: pt-orbit-run 2.4s linear infinite;
+}
+
+.pollotech-logo.is-active .pt-shine,
+.pollotech-logo:hover .pt-shine {
+  opacity: 1;
+  transform: translateX(62px);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.pollotech-logo.is-active .pt-bracket-tr,
+.pollotech-logo:hover .pt-bracket-tr { opacity: 1; transform: translate(1.8px, -1.8px); }
+.pollotech-logo.is-active .pt-bracket-br,
+.pollotech-logo:hover .pt-bracket-br { opacity: 1; transform: translate(1.8px, 1.8px); }
+.pollotech-logo.is-active .pt-bracket-bl,
+.pollotech-logo:hover .pt-bracket-bl { opacity: 1; transform: translate(-1.8px, 1.8px); }
+.pollotech-logo.is-active .pt-bracket-tl,
+.pollotech-logo:hover .pt-bracket-tl { opacity: 1; transform: translate(-1.8px, -1.8px); }
+
+.pollotech-logo.is-active .pt-circuit,
+.pollotech-logo.is-active .pt-circuit-cyan,
+.pollotech-logo:hover .pt-circuit,
+.pollotech-logo:hover .pt-circuit-cyan {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+.pollotech-logo.is-active .pt-eye-ring,
+.pollotech-logo:hover .pt-eye-ring {
+  animation: pt-eye-ping 0.75s ease-out forwards;
+}
+
+.pollotech-logo.is-active .pt-eye,
+.pollotech-logo:hover .pt-eye {
+  filter: drop-shadow(0 0 4px #ffe600);
+}
+
+.pollotech-logo.is-active .pt-chicken,
+.pollotech-logo:hover .pt-chicken {
+  transform: scale(1.045);
+}
+
+.pollotech-logo.is-active .pt-node,
+.pollotech-logo:hover .pt-node {
+  filter: drop-shadow(0 0 3px #ffe600);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pollotech-logo *,
+  .animate-spin-slow,
+  .water-wave-front,
+  .water-wave-back,
+  .water-bubble,
+  .water-sonar {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #080f1c; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,.08); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.16); }
+
+/* ===== PolloTech · Animaciones SVG para Alarmas (estilo AWS / Google Cloud) ===== */
+@keyframes pt-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes pt-siren-wobble {
+  0%, 100% { transform: rotate(0deg) translateY(0px); }
+  15% { transform: rotate(-6deg) translateY(-1px); }
+  30% { transform: rotate(6deg) translateY(-2px); }
+  45% { transform: rotate(-4deg) translateY(-1px); }
+  60% { transform: rotate(3deg) translateY(0px); }
+  75% { transform: rotate(0deg); }
+}
+
+@keyframes pt-ripple {
+  0% { transform: scale(0.75); opacity: 0.72; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
+@keyframes pt-beacon-sweep {
+  0%, 100% { opacity: 0.25; transform: scaleX(0.92); }
+  50% { opacity: 0.9; transform: scaleX(1.12); }
+}
+
+@keyframes pt-heat-wave {
+  0% { transform: translateY(3px); opacity: 0.15; }
+  50% { opacity: 0.95; }
+  100% { transform: translateY(-5px); opacity: 0; }
+}
+
+@keyframes pt-cloud-drift {
+  0%, 100% { transform: translateX(-2px) translateY(0px); }
+  50% { transform: translateX(3px) translateY(-3px); }
+}
+
+@keyframes pt-drop-bounce {
+  0%, 100% { transform: translateY(0px) scaleY(1); }
+  45% { transform: translateY(-4px) scaleY(1.04); }
+  80% { transform: translateY(1px) scaleY(0.95); }
+}
+
+@keyframes pt-fan-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pt-fan-stutter {
+  0%, 100% { transform: rotate(0deg) translateX(0px); }
+  18% { transform: rotate(16deg) translateX(-1px); }
+  34% { transform: rotate(8deg) translateX(1px); }
+  52% { transform: rotate(18deg) translateX(-1px); }
+  70% { transform: rotate(4deg); }
+}
+
+@keyframes pt-spark {
+  0%, 100% { opacity: 0.15; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+@keyframes pt-bell-ring {
+  0%, 100% { transform: rotate(0deg); }
+  12% { transform: rotate(12deg); }
+  24% { transform: rotate(-11deg); }
+  36% { transform: rotate(8deg); }
+  48% { transform: rotate(-6deg); }
+  60% { transform: rotate(2deg); }
+}
+
+@keyframes pt-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.75); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+@keyframes pt-card-pop {
+  0% { opacity: 0; transform: translateY(12px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0px) scale(1); }
+}
+
+@keyframes pt-border-crit {
+  0%, 100% { box-shadow: 0 12px 34px -12px rgba(244, 63, 94, 0.28), 0 0 0 1px rgba(244, 63, 94, 0.25); }
+  50% { box-shadow: 0 14px 40px -10px rgba(244, 63, 94, 0.48), 0 0 0 1px rgba(244, 63, 94, 0.55); }
+}
+
+@keyframes pt-border-warn {
+  0%, 100% { box-shadow: 0 12px 28px -14px rgba(245, 158, 11, 0.22), 0 0 0 1px rgba(245, 158, 11, 0.22); }
+  50% { box-shadow: 0 14px 32px -12px rgba(245, 158, 11, 0.36), 0 0 0 1px rgba(245, 158, 11, 0.42); }
+}
+
+@keyframes pt-dash-flow {
+  to { stroke-dashoffset: -28; }
+}
+
+.pt-float { animation: pt-float 3.6s ease-in-out infinite; }
+.pt-siren-wobble { transform-origin: 50% 82%; animation: pt-siren-wobble 1.6s ease-in-out infinite; }
+.pt-ripple { transform-origin: center; animation: pt-ripple 2s ease-out infinite; }
+.pt-ripple-delay { transform-origin: center; animation: pt-ripple 2s ease-out 0.9s infinite; }
+.pt-beacon-sweep { transform-origin: center; animation: pt-beacon-sweep 1.2s ease-in-out infinite; }
+.pt-heat-wave { animation: pt-heat-wave 1.8s ease-in-out infinite; }
+.pt-heat-wave-2 { animation: pt-heat-wave 1.8s ease-in-out 0.55s infinite; }
+.pt-cloud-drift { animation: pt-cloud-drift 3.4s ease-in-out infinite; }
+.pt-drop-bounce { transform-origin: 50% 70%; animation: pt-drop-bounce 2.2s ease-in-out infinite; }
+.pt-fan-spin { transform-origin: 50% 50%; animation: pt-fan-spin 2.2s linear infinite; }
+.pt-fan-stutter { transform-origin: 50% 50%; animation: pt-fan-stutter 1.1s ease-in-out infinite; }
+.pt-spark { transform-origin: center; animation: pt-spark 0.9s ease-in-out infinite; }
+.pt-bell-ring { transform-origin: 50% 18%; animation: pt-bell-ring 2.2s ease-in-out infinite; }
+.pt-twinkle { transform-origin: center; animation: pt-twinkle 2.4s ease-in-out infinite; }
+.pt-twinkle-delay { transform-origin: center; animation: pt-twinkle 2.4s ease-in-out 1.1s infinite; }
+.pt-card-pop { animation: pt-card-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.pt-border-crit { animation: pt-border-crit 2.2s ease-in-out infinite; }
+.pt-border-warn { animation: pt-border-warn 3s ease-in-out infinite; }
+.pt-dash-flow { animation: pt-dash-flow 1.4s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-float, .pt-siren-wobble, .pt-ripple, .pt-ripple-delay,
+  .pt-beacon-sweep, .pt-heat-wave, .pt-heat-wave-2, .pt-cloud-drift,
+  .pt-drop-bounce, .pt-fan-spin, .pt-fan-stutter, .pt-spark,
+  .pt-bell-ring, .pt-twinkle, .pt-twinkle-delay, .pt-card-pop,
+  .pt-border-crit, .pt-border-warn, .pt-dash-flow {
+    animation: none !important;
+  }
+}
+
+
+/* ===== NODOS ESP32 · ESCENA 3D Y ARQUITECTURA ===== */
+.pt-node-stage {
+  perspective: 1100px;
+}
+
+.pt-node-tilt {
+  transform-style: preserve-3d;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pt-node-layer {
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+@keyframes pt-node-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes pt-node-dash {
+  from { stroke-dashoffset: 40; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes pt-node-dash-rev {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 40; }
+}
+
+@keyframes pt-node-wifi {
+  0% { opacity: 0.9; transform: scale(0.85); }
+  100% { opacity: 0; transform: scale(1.42); }
+}
+
+@keyframes pt-node-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+@keyframes pt-node-sheen {
+  0% { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+  22% { opacity: 0.55; }
+  55% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+  100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+}
+
+@keyframes pt-node-cube-spin {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(6deg); }
+}
+
+.pt-node-float {
+  animation: pt-node-float 4.6s ease-in-out infinite;
+}
+
+.pt-node-flow {
+  stroke-dasharray: 6 6;
+  animation: pt-node-dash 1.25s linear infinite;
+}
+
+.pt-node-flow-fast {
+  stroke-dasharray: 7 5;
+  animation: pt-node-dash 0.45s linear infinite;
+}
+
+.pt-node-flow-rev {
+  stroke-dasharray: 5 7;
+  animation: pt-node-dash-rev 1.5s linear infinite;
+}
+
+.pt-node-wifi-1 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pt-node-wifi 2.2s ease-out infinite;
+}
+
+.pt-node-wifi-2 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pt-node-wifi 2.2s ease-out 0.7s infinite;
+}
+
+.pt-node-led-tx {
+  animation: pt-node-blink 0.9s steps(2, start) infinite;
+}
+
+.pt-node-led-rx {
+  animation: pt-node-blink 1.4s ease-in-out infinite;
+}
+
+.pt-node-sheen {
+  animation: pt-node-sheen 4.8s ease-in-out infinite;
+}
+
+.pt-node-cube {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pt-node-cube-spin 5.5s ease-in-out infinite;
+}
+
+.pt-node-grid-bg {
+  background-image:
+    linear-gradient(rgba(78, 215, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(78, 215, 255, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* ===== ACTUADORES Y RELÉS · MAQUETA 3D DEL GALPÓN ===== */
+.pt-coop-stage {
+  perspective: 1400px;
+}
+
+.pt-coop-tilt {
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pt-coop-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pt-coop-stutter {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-10deg); }
+  45% { transform: rotate(7deg); }
+  70% { transform: rotate(-4deg); }
+}
+
+@keyframes pt-coop-dash {
+  from { stroke-dashoffset: 32; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes pt-coop-pellet {
+  0% { transform: translateY(0px); opacity: 1; }
+  85% { opacity: 0.9; }
+  100% { transform: translateY(20px); opacity: 0; }
+}
+
+@keyframes pt-coop-sonar {
+  0% { transform: scaleY(0.6) translateY(-2px); opacity: 0.9; }
+  100% { transform: scaleY(1.25) translateY(8px); opacity: 0; }
+}
+
+@keyframes pt-coop-glow {
+  0%, 100% { opacity: 0.68; }
+  50% { opacity: 0.95; }
+}
+
+@keyframes pt-coop-siren {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(1.18); }
+}
+
+@keyframes pt-coop-heat-rise {
+  0% { transform: translateY(4px); opacity: 0.75; }
+  100% { transform: translateY(-10px); opacity: 0; }
+}
+
+.pt-coop-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pt-coop-spin 0.85s linear infinite;
+}
+
+.pt-coop-stutter {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pt-coop-stutter 0.9s ease-in-out infinite;
+}
+
+.pt-coop-flow {
+  stroke-dasharray: 6 6;
+  animation: pt-coop-dash 0.9s linear infinite;
+}
+
+.pt-coop-air {
+  stroke-dasharray: 9 7;
+  animation: pt-coop-dash 0.65s linear infinite;
+}
+
+.pt-coop-pellet-1 { animation: pt-coop-pellet 0.75s linear infinite; }
+.pt-coop-pellet-2 { animation: pt-coop-pellet 0.75s linear 0.25s infinite; }
+.pt-coop-pellet-3 { animation: pt-coop-pellet 0.75s linear 0.5s infinite; }
+
+.pt-coop-sonar-1 {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: pt-coop-sonar 1.4s ease-out infinite;
+}
+
+.pt-coop-sonar-2 {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: pt-coop-sonar 1.4s ease-out 0.7s infinite;
+}
+
+.pt-coop-lamp-glow {
+  animation: pt-coop-glow 2.4s ease-in-out infinite;
+}
+
+.pt-coop-siren-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pt-coop-siren 0.65s ease-in-out infinite;
+}
+
+.pt-coop-heat-wave {
+  animation: pt-coop-heat-rise 1.6s ease-out infinite;
+}
+
+.pt-coop-blueprint-bg {
+  background-image:
+    linear-gradient(rgba(78, 215, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(78, 215, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(rgba(78, 215, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(78, 215, 255, 0.03) 1px, transparent 1px);
+  background-size: 64px 64px, 64px 64px, 16px 16px, 16px 16px;
+}
+
+.pt-coop-diorama-bg {
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(78, 215, 255, 0.09), transparent 58%),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 36px 36px, 36px 36px;
+}
